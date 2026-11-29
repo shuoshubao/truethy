@@ -1,5 +1,4 @@
 import { bodyParser } from '@koa/bodyparser';
-import cors from '@koa/cors';
 import Router from '@koa/router';
 import Koa from 'koa';
 import os from 'os';
@@ -7,7 +6,6 @@ import * as apis from './api/index.js';
 
 const app = new Koa();
 
-app.use(cors());
 app.use(bodyParser());
 
 const router = new Router();

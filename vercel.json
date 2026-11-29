@@ -1,18 +1,39 @@
 {
+    "$schema": "https://openapi.vercel.sh/vercel.json",
     "version": 2,
     "builds": [
         {
             "src": "index.js",
             "use": "@vercel/node",
-            "config": {
-                "maxDuration": 300
-            }
+            "config": { "maxDuration": 300 }
         }
     ],
-    "routes": [
+    "rewrites": [
+        { "source": "/fanyi/:path*", "destination": "https://fanyi.baidu.com/:path*" },
+        { "source": "/youdao/:path*", "destination": "https://dict.youdao.com/:path*" },
+        { "source": "/baidupan/:path*", "destination": "https://pan.baidu.com/:path*" },
+        { "source": "/baiduopen/:path*", "destination": "https://openapi.baidu.com/:path*" },
+        { "source": "/baiduupload/:path*", "destination": "https://d.pcs.baidu.com/:path*" },
+        { "source": "/aip/:path*", "destination": "https://aip.baidubce.com/:path*" },
+        { "source": "/bdaitts/:path*", "destination": "https://tsn.baidu.com/:path*" },
+        { "source": "/doubaotts/:path*", "destination": "https://openspeech.bytedance.com/:path*" },
+        { "source": "/tinify/:path*", "destination": "https://api.tinify.com/:path*" },
+        { "source": "/tokenhub/:path*", "destination": "https://tokenhub.tencentmaas.com/:path*" },
+        { "source": "/tokenplan/:path*", "destination": "https://tokenhub.tencentmaas.com/:path*" },
+        { "source": "/wikipedia/:path*", "destination": "https://zh.wikipedia.org/:path*" },
+        { "source": "/eastmoney/:path*", "destination": "https://push2.eastmoney.com/:path*" },
+        { "source": "/eastmoneysearch/:path*", "destination": "https://searchapi.eastmoney.com/:path*" },
+        { "source": "/:path*", "destination": "/index.js" }
+    ],
+    "headers": [
         {
-            "src": "/(.*)",
-            "dest": "index.js"
+            "source": "/:path*",
+            "headers": [
+                { "key": "Access-Control-Allow-Origin", "value": "*" },
+                { "key": "Access-Control-Allow-Methods", "value": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS" },
+                { "key": "Access-Control-Allow-Headers", "value": "*" },
+                { "key": "Access-Control-Expose-Headers", "value": "location, compression-count, image-width, image-height" }
+            ]
         }
     ]
 }
