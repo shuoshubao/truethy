@@ -9,6 +9,7 @@
         }
     ],
     "rewrites": [
+        { "source": "/:path*", "has": [{ "type": "header", "key": "access-control-request-method" }], "destination": "/index.js" },
         { "source": "/fanyi/:path*", "destination": "https://fanyi.baidu.com/:path*" },
         { "source": "/youdao/:path*", "destination": "https://dict.youdao.com/:path*" },
         { "source": "/baidupan/:path*", "destination": "https://pan.baidu.com/:path*" },
