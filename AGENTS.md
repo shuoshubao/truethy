@@ -27,6 +27,8 @@ vercel.json           部署配置（单 build + 通配 route）
 api/
   index.js            汇总导出所有接口处理器
   tokenhub.js         TokenHub 通用签名代理（action + params 原样转发，含 TC3 签名）
+  google-search.js    Google Custom Search 代理（服务端补 key/cx，结果原样返回）
+  baidu-search.js     百度千帆搜索代理（服务端补 Bearer token，结果原样返回）
   proxy/
     config.js         通用转发的域名映射表
     index.js          通用转发 + 百度 dlink 下载代理
@@ -37,15 +39,17 @@ api/
 
 每个接口模块导出形如 `{ url, method, middleware }` 的常量，由 `api/index.js` 汇总，`index.js` 遍历注册到 Koa Router。新增接口只需在 `api/` 下建模块并在 `api/index.js` 加一行导出。
 
-- 通用转发路由 `/:target/(.*)`：`target` 必须在 `proxy/config.js` 的 `proxyConfig` 里登记，未在表中登记的一律 404
-- 具体路由（`/dl`、`/pan-*`、`/api/tokenhub`）在 `api/index.js` 里排在 `proxy/index.js` 之前，避免被通配路由抢占
+- 通用转发路由 `/:target/(.*)`：`target` 必须在 `proxy/config.js` 的 `ProxyConfig` 里登记，未在表中登记的一律 404
+- 具体路由（`/dl`、`/pan-*`、`/api/tokenhub`、`/api/google-search`、`/api/baidu-search`）在 `api/index.js` 里排在 `proxy/index.js` 之前，避免被通配路由抢占
 
 ### 接口一览
 
 | 路径                  | 方法 | 说明                                                         |
 | --------------------- | ---- | ------------------------------------------------------------ |
 | `/`                   | GET  | 首页，返回 hello world                                       |
-| `/api/tokenhub`       | POST | TokenHub 通用签名代理，`{ action, params, secretId, secretKey }`，原样返回腾讯云 Response |
+| `/api/tokenhub`       | POST | TokenHub 通用签名代理，`{ action, params, secretId, secretKey }`，返回 `{ code, message, time, data }`，`data` 为腾讯云 Response |
+| `/api/google-search`  | POST | Google Custom Search，`{ q, num?, start?, gl?, hl? ... }`，key/cx 由服务端补，`data` 为 Google 原样响应 |
+| `/api/baidu-search`   | POST | 百度千帆搜索，body 按百度文档构造（`messages` / `search_source` / `resource_type_filter` 等），Bearer token 由服务端补，`data` 为百度原样响应 |
 | `/dl`                 | GET  | 跟随百度 dlink 的 302 下载文件（仅允许百度域名）             |
 | `/pan-auth-url`       | GET  | 生成百度网盘授权 URL，client_id 由服务端补                   |
 | `/pan-token`          | POST | 换取 / 刷新百度网盘 token，client_secret 由服务端补          |
@@ -55,7 +59,10 @@ api/
 ## 注意事项
 
 - 百度网盘 AppKey / SecretKey 通过 `BAIDU_PAN_APP_KEY` 和 `BAIDU_PAN_SECRET_KEY` 环境变量配置；本地可参考 `.env.example` 创建 `.env.local`。前端只持有用户自己的 access_token / refresh_token，不接触应用密钥。
+- Google 搜索通过 `GOOGLE_SEARCH_API_KEY`（API Key）和 `GOOGLE_SEARCH_CX`（Programmable Search Engine ID）环境变量配置，免费额度 100 次/天。前端只传 `q` 等查询参数，密钥不下发浏览器。
+- 百度搜索通过 `BAIDU_SEARCH_API_KEY` 环境变量配置，免费额度 1500 次/月（约 50 次/天），未开后付费时超额只报错不扣费。前端按百度文档构造 body，服务端只补 Bearer token，不解释业务参数。
 - `api/proxy/pan.js` 的路由导出放在 `proxy/index.js` 之前，避免 `/pan-*` 被通用通配路由 `/:target/(.*)` 抢占。
 - TinyPNG 压缩结果从 201 响应的 `output.url` 取，下载 / resize / convert 走 `/tinify/output/:id`（output.url 有效期 8 小时）。
-- `/api/tokenhub` 只做签名与转发，不解释业务参数：`action` / `params` 按腾讯云 API 文档填写，响应字段保持上游原样，翻页、时间范围、数据合并由调用方处理。SecretId / SecretKey 由调用方临时传入，服务端签名后即丢弃，不落盘、不读环境变量。
+- `/api/tokenhub` 只做签名与转发，不解释业务参数：`action` / `params` 按腾讯云 API 文档填写，`data` 字段保持上游原样，翻页、时间范围、数据合并由调用方处理。SecretId / SecretKey 由调用方临时传入，服务端签名后即丢弃，不落盘、不读环境变量。
 - 部署到 Vercel 后接口自动生效；本地新增环境变量后需同步到 Vercel 的服务设置里。
+- 新增通用转发目标只需在 `api/proxy/config.js` 的 `ProxyConfig` 里加一项，并在 `README.md` 的接口表补一行；路由无需改动。

@@ -41,16 +41,27 @@ npm run dev
 
 ## 接口
 
-| 路径前缀        | 目标域名                           | 说明               |
-| --------------- | ---------------------------------- | ------------------ |
-| `/fanyi/`       | `https://fanyi.baidu.com`          | 百度翻译           |
-| `/youdao/`      | `https://dict.youdao.com`          | 有道词典发音       |
-| `/baidupan/`    | `https://pan.baidu.com`            | 百度网盘开放平台   |
-| `/baiduopen/`   | `https://openapi.baidu.com`        | 百度开放平台       |
-| `/baiduupload/` | `https://d.pcs.baidu.com`          | 百度网盘上传       |
-| `/aip/`         | `https://aip.baidubce.com`         | 百度智能云语音合成 |
-| `/bdaitts/`     | `https://tsn.baidu.com`            | 百度语音合成       |
-| `/doubaotts/`   | `https://openspeech.bytedance.com` | 豆包语音合成       |
-| `/tinify/`      | `https://api.tinify.com`           | TinyPNG 图片压缩   |
-| `/tokenhub/`    | `https://tokenhub.tencentmaas.com` | TokenHub 按量版    |
-| `/tokenplan/`   | `https://tokenhub.tencentmaas.com` | TokenHub 个人版    |
+| 路径前缀              | 目标域名                           | 说明                 |
+| --------------------- | ---------------------------------- | -------------------- |
+| `/fanyi/`             | `https://fanyi.baidu.com`          | 百度翻译             |
+| `/youdao/`            | `https://dict.youdao.com`          | 有道词典发音         |
+| `/baidupan/`          | `https://pan.baidu.com`            | 百度网盘开放平台     |
+| `/baiduopen/`         | `https://openapi.baidu.com`        | 百度开放平台         |
+| `/baiduupload/`       | `https://d.pcs.baidu.com`          | 百度网盘上传         |
+| `/aip/`               | `https://aip.baidubce.com`         | 百度智能云语音合成   |
+| `/bdaitts/`           | `https://tsn.baidu.com`            | 百度语音合成         |
+| `/doubaotts/`         | `https://openspeech.bytedance.com` | 豆包语音合成         |
+| `/tinify/`            | `https://api.tinify.com`           | TinyPNG 图片压缩     |
+| `/tokenhub/`          | `https://tokenhub.tencentmaas.com` | TokenHub 按量版      |
+| `/tokenplan/`         | `https://tokenhub.tencentmaas.com` | TokenHub 个人版      |
+| `/wikipedia/`         | `https://zh.wikipedia.org`         | 维基百科             |
+| `/eastmoney/`         | `https://push2.eastmoney.com`      | 东方财富行情         |
+| `/eastmoneysearch/`   | `https://searchapi.eastmoney.com`  | 东方财富名称/代码搜索 |
+
+## 签名代理
+
+| 路径            | 方法 | 目标域名                               | 说明                                                                       |
+| --------------- | ---- | -------------------------------------- | -------------------------------------------------------------------------- |
+| `/api/tokenhub` | POST | `https://tokenhub.tencentcloudapi.com` | TokenHub 腾讯云 API 签名代理，接收 `{ action, params, secretId, secretKey }` |
+| `/api/google-search` | POST | `https://customsearch.googleapis.com` | Google Custom Search 代理，接收 `{ q, num?, ... }`，密钥由服务端补 |
+| `/api/baidu-search` | POST | `https://qianfan.baidubce.com` | 百度千帆搜索代理，body 按百度文档构造，Bearer token 由服务端补 |
