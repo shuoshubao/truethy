@@ -65,3 +65,4 @@ npm run dev
 | `/api/tokenhub` | POST | `https://tokenhub.tencentcloudapi.com` | TokenHub 腾讯云 API 签名代理，接收 `{ action, params, secretId, secretKey }` |
 | `/api/google-search` | POST | `https://customsearch.googleapis.com` | Google Custom Search 代理，接收 `{ q, num?, ... }`，密钥由服务端补 |
 | `/api/baidu-search` | POST | `https://qianfan.baidubce.com` | 百度千帆搜索代理，body 按百度文档构造，Bearer token 由服务端补 |
+| `/qianfan/*` | ALL | `https://qianfan.baidubce.com/v2` | 百度千帆模型 API 代理，如 `/qianfan/models`、`/qianfan/chat/completions`，Bearer token 由服务端补，响应流式透传 |
