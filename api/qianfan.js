@@ -1,4 +1,4 @@
-// 百度千帆模型 API 代理, Bearer token 从环境变量读取, 不下发浏览器. 上游响应流式透传, 支持 chat/completions 的 SSE
+// 百度千帆模型 API 代理, Bearer token 优先取请求头 Authorization, 没传则用环境变量. 上游响应流式透传, 支持 chat/completions 的 SSE
 import { Readable } from 'node:stream';
 
 const Endpoint = 'https://qianfan.baidubce.com/v2';
@@ -7,10 +7,15 @@ export const QianfanProxy = {
     url: '/qianfan/(.*)',
     method: 'all',
     middleware: async ctx => {
-        const key = process.env.QIANFAN_API_KEY;
+        // 调用方通过 Authorization: Bearer <key> 传了自己的 key 时优先使用, 没传才回退到环境变量
+        const userKey = ctx
+            .get('Authorization')
+            .replace(/^Bearer\s+/i, '')
+            .trim();
+        const key = userKey || process.env.QIANFAN_API_KEY;
         if (!key) {
             ctx.status = 500;
-            ctx.body = { code: 1, message: '服务端未配置千帆密钥', data: null };
+            ctx.body = { code: 1, message: '请求头未携带千帆密钥, 服务端也未配置', data: null };
             return;
         }
         // 客户端中途断开时同步中断上游请求, 避免继续消耗 token

@@ -32,7 +32,7 @@
             "headers": [
                 { "key": "Access-Control-Allow-Origin", "value": "*" },
                 { "key": "Access-Control-Allow-Methods", "value": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS" },
-                { "key": "Access-Control-Allow-Headers", "value": "*" },
+                { "key": "Access-Control-Allow-Headers", "value": "*, Authorization" },
                 { "key": "Access-Control-Expose-Headers", "value": "location, compression-count, image-width, image-height" }
             ]
         }

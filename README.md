@@ -12,18 +12,22 @@
 npm install
 ```
 
-百度网盘 OAuth 接口需要配置应用凭据. 复制环境变量模板, 并在 `.env.local` 中填写自己的值:
+部分接口的密钥由服务端补, 需要配置环境变量. 复制环境变量模板, 并在 `.env.local` 中填写自己的值:
 
 ```sh
 cp .env.example .env.local
 ```
 
-需要填写的变量:
+按需填写, 用到哪个接口就填对应的变量:
 
-| 变量名                 | 说明                             |
-| ---------------------- | -------------------------------- |
-| `BAIDU_PAN_APP_KEY`    | 百度网盘 OAuth 应用的 App Key    |
-| `BAIDU_PAN_SECRET_KEY` | 百度网盘 OAuth 应用的 Secret Key |
+| 变量名                  | 用于                           | 说明                                                                   |
+| ----------------------- | ------------------------------ | ---------------------------------------------------------------------- |
+| `BAIDU_PAN_APP_KEY`     | `/pan-auth-url`, `/pan-token`  | 百度网盘 OAuth 应用的 App Key                                          |
+| `BAIDU_PAN_SECRET_KEY`  | `/pan-token`                   | 百度网盘 OAuth 应用的 Secret Key                                       |
+| `GOOGLE_SEARCH_API_KEY` | `/api/google-search`           | Google Custom Search JSON API 的 API Key                               |
+| `GOOGLE_SEARCH_CX`      | `/api/google-search`           | Programmable Search Engine ID                                          |
+| `BAIDU_SEARCH_API_KEY`  | `/api/baidu-search`            | 百度千帆搜索 API Key (Bearer token)                                    |
+| `QIANFAN_API_KEY`       | `/qianfan/*`                   | 百度千帆模型 API Key (Bearer token), 调用方没在请求头带 key 时才会用到 |
 
 `.env.local` 已被 Git 忽略, 不要提交真实凭据. 部署到 Vercel 时, 在项目设置中配置相同的环境变量.
 
@@ -65,4 +69,4 @@ npm run dev
 | `/api/tokenhub` | POST | `https://tokenhub.tencentcloudapi.com` | TokenHub 腾讯云 API 签名代理，接收 `{ action, params, secretId, secretKey }` |
 | `/api/google-search` | POST | `https://customsearch.googleapis.com` | Google Custom Search 代理，接收 `{ q, num?, ... }`，密钥由服务端补 |
 | `/api/baidu-search` | POST | `https://qianfan.baidubce.com` | 百度千帆搜索代理，body 按百度文档构造，Bearer token 由服务端补 |
-| `/qianfan/*` | ALL | `https://qianfan.baidubce.com/v2` | 百度千帆模型 API 代理，如 `/qianfan/models`、`/qianfan/chat/completions`，Bearer token 由服务端补，响应流式透传 |
+| `/qianfan/*` | ALL | `https://qianfan.baidubce.com/v2` | 百度千帆模型 API 代理，如 `/qianfan/models`、`/qianfan/chat/completions`，请求头带 `Authorization: Bearer <key>` 时用调用方的 key, 没带则由服务端补, 响应流式透传 |
