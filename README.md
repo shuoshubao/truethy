@@ -28,6 +28,7 @@ cp .env.example .env.local
 | `GOOGLE_SEARCH_CX`      | `/api/google-search`           | Programmable Search Engine ID                                          |
 | `BAIDU_SEARCH_API_KEY`  | `/api/baidu-search`            | 百度千帆搜索 API Key (Bearer token)                                    |
 | `QIANFAN_API_KEY`       | `/qianfan/*`                   | 百度千帆模型 API Key (Bearer token), 调用方没在请求头带 key 时才会用到 |
+| `TOKENHUB_API_KEY`      | `/tokenhub/*`                  | TokenHub 模型 API Key (`sk-...`), 调用方没在请求头带 key 时才会用到  |
 
 `.env.local` 已被 Git 忽略, 不要提交真实凭据. 部署到 Vercel 时, 在项目设置中配置相同的环境变量.
 
@@ -67,6 +68,7 @@ npm run dev
 | 路径            | 方法 | 目标域名                               | 说明                                                                       |
 | --------------- | ---- | -------------------------------------- | -------------------------------------------------------------------------- |
 | `/api/tokenhub` | POST | `https://tokenhub.tencentcloudapi.com` | TokenHub 腾讯云 API 签名代理，接收 `{ action, params, secretId, secretKey }` |
+| `/tokenhub/*` | ALL | `https://tokenhub.tencentmaas.com` | TokenHub 模型 API 代理 (OpenAI 协议), 请求头带 `Authorization: Bearer <key>` 时用调用方的 key, 没带则由服务端补, 响应流式透传 |
 | `/api/google-search` | POST | `https://customsearch.googleapis.com` | Google Custom Search 代理，接收 `{ q, num?, ... }`，密钥由服务端补 |
 | `/api/baidu-search` | POST | `https://qianfan.baidubce.com` | 百度千帆搜索代理，body 按百度文档构造，Bearer token 由服务端补 |
 | `/qianfan/*` | ALL | `https://qianfan.baidubce.com/v2` | 百度千帆模型 API 代理，如 `/qianfan/models`、`/qianfan/chat/completions`，请求头带 `Authorization: Bearer <key>` 时用调用方的 key, 没带则由服务端补, 响应流式透传 |

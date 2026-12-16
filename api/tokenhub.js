@@ -1,7 +1,9 @@
 import crypto from 'crypto';
+import { Readable } from 'node:stream';
 
 const Host = 'tokenhub.tencentcloudapi.com';
 const Endpoint = `https://${Host}/`;
+const ModelEndpoint = 'https://tokenhub.tencentmaas.com';
 const Service = 'tokenhub';
 const Version = '2026-03-22';
 const Region = 'ap-guangzhou';
@@ -44,6 +46,7 @@ const callTokenHub = async (action, params, secretId, secretKey) => {
     return result.Response;
 };
 
+// TC3 签名代理: SecretId / SecretKey 只由调用方传入, 服务端不读环境变量
 export const PostTokenHub = {
     url: '/api/tokenhub',
     method: 'post',
@@ -66,6 +69,54 @@ export const PostTokenHub = {
         } catch (e) {
             ctx.status = 502;
             ctx.body = { code: 1, message: e.message || 'TokenHub 请求失败', time: Date.now() - started, data: null };
+        }
+    }
+};
+
+// 模型 API 代理 (OpenAI 协议): Bearer key 优先取请求头 Authorization, 没传则用环境变量. 响应流式透传, 支持 SSE
+export const TokenHubChat = {
+    url: '/tokenhub/(.*)',
+    method: 'all',
+    middleware: async ctx => {
+        const userKey = ctx
+            .get('Authorization')
+            .replace(/^Bearer\s+/i, '')
+            .trim();
+        const key = userKey || process.env.TOKENHUB_API_KEY;
+        if (!key) {
+            ctx.status = 500;
+            ctx.body = { code: 1, message: '请求头未携带 TokenHub 密钥, 服务端也未配置', data: null };
+            return;
+        }
+        // 客户端中途断开时同步中断上游请求, 避免继续消耗 token
+        const controller = new AbortController();
+        ctx.res.on('close', () => {
+            if (!ctx.res.writableFinished) {
+                controller.abort();
+            }
+        });
+        const { 0: path } = ctx.params;
+        const hasBody = !['GET', 'HEAD'].includes(ctx.method);
+        try {
+            const response = await fetch(`${ModelEndpoint}/${path}${ctx.querystring ? `?${ctx.querystring}` : ''}`, {
+                method: ctx.method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${key}`
+                },
+                body: hasBody ? JSON.stringify(ctx.request.body || {}) : undefined,
+                signal: controller.signal
+            });
+            ctx.status = response.status;
+            ctx.type = response.headers.get('content-type') || 'application/json';
+            ctx.set('Cache-Control', 'no-cache');
+            ctx.body = Readable.fromWeb(response.body);
+        } catch (e) {
+            if (controller.signal.aborted) {
+                return;
+            }
+            ctx.status = 502;
+            ctx.body = { code: 1, message: e.message || 'TokenHub 请求失败', data: null };
         }
     }
 };

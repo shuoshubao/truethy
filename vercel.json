@@ -19,7 +19,6 @@
         { "source": "/bdaitts/:path*", "destination": "https://tsn.baidu.com/:path*" },
         { "source": "/doubaotts/:path*", "destination": "https://openspeech.bytedance.com/:path*" },
         { "source": "/tinify/:path*", "destination": "https://api.tinify.com/:path*" },
-        { "source": "/tokenhub/:path*", "destination": "https://tokenhub.tencentmaas.com/:path*" },
         { "source": "/tokenplan/:path*", "destination": "https://tokenhub.tencentmaas.com/:path*" },
         { "source": "/wikipedia/:path*", "destination": "https://zh.wikipedia.org/:path*" },
         { "source": "/eastmoney/:path*", "destination": "https://push2.eastmoney.com/:path*" },
